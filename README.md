@@ -44,6 +44,42 @@ example();
 
 Find more examples in the [wiki]. You may also want to take a look at the [FAQ].
 
+### Connect using a browser WebSocket URL
+
+If you have the complete browser WebSocket URL for a hosted Chrome instance,
+pass that URL as `target`. Set `local`
+to use the bundled protocol descriptor and skip the HTTP request to
+`/json/protocol`.
+
+```js
+const CDP = require('chrome-remote-interface');
+
+async function readBrowserVersion() {
+    const target = process.env.CDP_WS_URL;
+    if (!target) {
+        throw new Error('Set CDP_WS_URL to the browser WebSocket URL');
+    }
+
+    const client = await CDP({target, local: true});
+    try {
+        const {product} = await client.Browser.getVersion();
+        console.log(product);
+    } finally {
+        await client.close();
+    }
+}
+
+readBrowserVersion().catch(() => {
+    console.error('Could not read the browser version. Check your CDP connection.');
+    process.exitCode = 1;
+});
+```
+
+Use the **browser** endpoint for this example. If your URL includes an access
+token, keep it out of source control and logs. `client.close()` disconnects
+the client and leaves the remote browser running. For a hosted example, see
+the [Cloudbrowser CDP setup guide](https://cloudbrowser.tv/docs/connections).
+
 [wiki]: https://github.com/cyrus-and/chrome-remote-interface/wiki
 [async-await-example]: https://github.com/cyrus-and/chrome-remote-interface/wiki/Async-await-example
 [FAQ]: https://github.com/cyrus-and/chrome-remote-interface#faq
